@@ -8,10 +8,12 @@ import { useEntrances } from "../entrances";
 import { type DemoSpaces, type Tab, WILL_LIVE, scroller, startLive } from "../live";
 import { pageHead, structuredData } from "../seo";
 import { grain, startSky } from "../sky";
+import { fetchPage, useFields, useVunoraEditScope, loadPage } from "../lib/vunora";
 
 const description = `ilo is a free, open-source browser: every part of your life in its own Space, a sidebar that tidies itself and one bar for every command, on Chromium. In beta for Mac and Linux, alpha on Windows.`;
 
 export const Route = createFileRoute("/")({
+  loader: () => loadPage("index"),
   head: () => ({
     ...pageHead({
       path: "/",
@@ -139,6 +141,8 @@ function useApple() {
 // The bar on top: it stays as the page scrolls, and takes the page's ground once it has left the
 // first screen's sky.
 function Head() {
+  const { data: cmsPage } = fetchPage("index", { loaded: Route.useLoaderData() });
+  const f = useFields(cmsPage);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const within = scroller();
@@ -150,12 +154,12 @@ function Head() {
   }, []);
   return (
     <header className={stuck ? "head stuck" : "head"}>
-      <a className="brand" href="#top" aria-label="ilo, back to the top">
+      <a className="brand" href="#top" aria-label={f.link_aria_label_1 ?? 'ilo, back to the top'}>
         <Wordmark />
       </a>
-      <nav className="links" aria-label="Sections">
-        <a href="#look">What it does</a>
-        <a href="#why">Why trust it</a>
+      <nav className="links" aria-label={f.nav_aria_label_1 ?? 'Sections'}>
+        <a href="#look">{f.link_label_2 ?? 'What it does'}</a>
+        <a href="#why">{f.link_label_3 ?? 'Why trust it'}</a>
         <a href={GITHUB}>GitHub</a>
         <Download className="button" brief />
       </nav>
@@ -194,6 +198,9 @@ function Part({
 // are asked for anything. Everywhere else the page is a page, with a clip where the live interface
 // would be.
 function Home() {
+  const { data: cmsPage } = fetchPage("index", { loaded: Route.useLoaderData() });
+  const f = useFields(cmsPage);
+  useVunoraEditScope(cmsPage, "src/routes/index.tsx");
   const stage = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
@@ -275,19 +282,18 @@ function Home() {
               <canvas className="sky" ref={sky} aria-hidden="true" />
               <div className="grain" ref={dust} aria-hidden="true" />
               <h1>
-                The browser <br />
-                that keeps going.
+                {f.heading_1 ?? 'The browser'} <br />
+                {f.heading_2 ?? 'that keeps going.'}
               </h1>
               <div className="say">
                 <p className="lede">
-                  Every part of your life in its own Space, a sidebar that tidies itself, and one
-                  bar for every command. Free and open source, on Chromium.
+                  {f.para_1 ?? 'Every part of your life in its own Space, a sidebar that tidies itself, and one bar for every command. Free and open source, on Chromium.'}
                 </p>
                 <div className="act">
                   <Download className="button big cta" />
                   <p className="note">
                     {runs
-                      ? "In beta for Mac and Linux, alpha on Windows."
+                      ? (f.para_2 ?? 'In beta for Mac and Linux, alpha on Windows.')
                       : `ilo is for ${PLATFORM_LIST}.`}
                   </p>
                 </div>
@@ -295,23 +301,23 @@ function Home() {
               {/* One line says the ilo around the page is real, and what to press. A window that
                   looks like a picture has to say it isn't one, or nobody clicks it. */}
               <p className="hint">
-                <b>That is ilo around this page, running for real.</b> Press{" "}
+                <b>{f.text_16 ?? 'That is ilo around this page, running for real.'}</b> {f.para_3 ?? 'Press'}{" "}
                 <button
                   type="button"
                   className="key"
                   aria-label={`Open the command bar (${apple ? "⌘K" : "Ctrl K"})`}
                   onClick={() => openBar.current?.()}
                 >
-                  {apple ? "⌘K" : "Ctrl K"}
+                  {apple ? (f.button_label_1 ?? '⌘K') : (f.button_label_2 ?? 'Ctrl K')}
                 </button>{" "}
-                or open a tab in its sidebar.
+                {f.para_4 ?? 'or open a tab in its sidebar.'}
               </p>
               <div className="film">
                 <Reel
                   name="bar"
                   width={1280}
                   height={648}
-                  label="ilo's command bar finding an open tab from a few typed letters"
+                  label={f.reel_label_1 ?? 'ilo\'s command bar finding an open tab from a few typed letters'}
                 />
               </div>
             </section>
@@ -320,51 +326,50 @@ function Home() {
             <section className="look" id="look" aria-labelledby="look-title">
               <div className="lead">
                 <h2 id="look-title">
-                  The parts you <br />
-                  have to see.
+                  {f.heading_3 ?? 'The parts you'} <br />
+                  {f.heading_4 ?? 'have to see.'}
                 </h2>
-                <p>Filmed in ilo, and played a little faster than life.</p>
+                <p>{f.para_5 ?? 'Filmed in ilo, and played a little faster than life.'}</p>
               </div>
               <div className="clips">
                 <div className="col">
                   <Part
                     clip="zap"
-                    shows="Zap hiding the notices at the top of a travel guide, one click each"
-                    name="Zap"
-                    keys="Boosts"
+                    shows={f.part_shows_1 ?? 'Zap hiding the notices at the top of a travel guide, one click each'}
+                    name={f.part_name_1 ?? 'Zap'}
+                    keys={f.part_keys_1 ?? 'Boosts'}
                   >
-                    Click what you don't want on a site. It's gone, and it stays gone when you come
-                    back.
+                    {f.text_17 ?? 'Click what you don\'t want on a site. It\'s gone, and it stays gone when you come back.'}
                   </Part>
                   <Part
                     clip="peek"
-                    shows="A link opened in Peek, over the page it was on, then closed"
-                    name="Peek"
+                    shows={f.part_shows_2 ?? 'A link opened in Peek, over the page it was on, then closed'}
+                    name={f.part_name_2 ?? 'Peek'}
                     keys={apple ? "⇧ click" : "Shift click"}
                   >
-                    Open any link over the page you're on. Escape, and you're back.
+                    {f.text_20 ?? 'Open any link over the page you\'re on. Escape, and you\'re back.'}
                   </Part>
                   <p className="get">
                     <Download className="button big cta" />
-                    Free, with no account.
+                    {f.para_6 ?? 'Free, with no account.'}
                   </p>
                 </div>
                 <div className="col">
                   <Part
                     clip="split"
-                    shows="A tab dragged from the sidebar onto the page, where the two sit side by side"
-                    name="Split view"
-                    keys="Drag a tab"
+                    shows={f.part_shows_3 ?? 'A tab dragged from the sidebar onto the page, where the two sit side by side'}
+                    name={f.part_name_3 ?? 'Split view'}
+                    keys={f.part_keys_2 ?? 'Drag a tab'}
                   >
-                    Drag a tab onto the page and the two sit side by side.
+                    {f.text_21 ?? 'Drag a tab onto the page and the two sit side by side.'}
                   </Part>
                   <Part
                     clip="little"
-                    shows="Little ilo opening as a small window, loading a page and moving it into the main window"
-                    name="Little ilo"
+                    shows={f.part_shows_4 ?? 'Little ilo opening as a small window, loading a page and moving it into the main window'}
+                    name={f.part_name_4 ?? 'Little ilo'}
                     keys={apple ? "⌥⌘N" : "Ctrl Alt N"}
                   >
-                    A small window for a quick page. One key moves it into the main window.
+                    {f.text_24 ?? 'A small window for a quick page. One key moves it into the main window.'}
                   </Part>
                 </div>
               </div>
@@ -373,23 +378,22 @@ function Home() {
             {/* The one thing no other browser does for you, on the brand's own green. */}
             <section className="order" aria-labelledby="order-title">
               <h2 id="order-title">
-                It keeps itself <br />
-                in order.
+                {f.heading_5 ?? 'It keeps itself'} <br />
+                {f.heading_6 ?? 'in order.'}
               </h2>
               <ul>
                 <li>
-                  <b>12 hours</b>
-                  <span>A tab you haven't looked at in 12 hours moves to the archive.</span>
+                  <b>{f.text_25 ?? '12 hours'}</b>
+                  <span>{f.text_26 ?? 'A tab you haven\'t looked at in 12 hours moves to the archive.'}</span>
                 </li>
                 <li>
-                  <b>Pinned</b>
-                  <span>Pin what you want to keep, and it stays.</span>
+                  <b>{f.text_27 ?? 'Pinned'}</b>
+                  <span>{f.text_28 ?? 'Pin what you want to keep, and it stays.'}</span>
                 </li>
                 <li>
-                  <b>Backed up</b>
+                  <b>{f.text_29 ?? 'Backed up'}</b>
                   <span>
-                    ilo keeps backups of your sidebar, and Help › Restore Earlier Sidebar brings one
-                    back.
+                    {f.text_30 ?? 'ilo keeps backups of your sidebar, and Help › Restore Earlier Sidebar brings one back.'}
                   </span>
                 </li>
               </ul>
@@ -398,32 +402,29 @@ function Home() {
             {/* Every reason not to try it, answered. Each answer says no more than Help and Privacy
                 do. */}
             <section className="why" id="why" aria-labelledby="why-title">
-              <h2 id="why-title">No catch.</h2>
+              <h2 id="why-title">{f.heading_7 ?? 'No catch.'}</h2>
               <dl>
-                <dt>Free</dt>
+                <dt>{f.text_31 ?? 'Free'}</dt>
                 <dd>
-                  The whole browser, on every computer it runs on. No ads, no licence checks and no
-                  paid features.
+                  {f.text_32 ?? 'The whole browser, on every computer it runs on. No ads, no licence checks and no paid features.'}
                 </dd>
-                <dt>Open</dt>
+                <dt>{f.text_33 ?? 'Open'}</dt>
                 <dd>
-                  All of ilo that runs on your computer is under the{" "}
-                  <a href={`${GITHUB}/blob/main/LICENSE`}>GPL-3.0</a>, and its source is{" "}
-                  <a href={GITHUB}>on GitHub</a>.
+                  {f.text_34 ?? 'All of ilo that runs on your computer is under the'}{" "}
+                  <a href={`${GITHUB}/blob/main/LICENSE`}>{f.link_label_6 ?? 'GPL-3.0'}</a>{f.text_35 ?? ', and its source is'}{" "}
+                  <a href={GITHUB}>{f.link_label_7 ?? 'on GitHub'}</a>.
                 </dd>
-                <dt>Private</dt>
+                <dt>{f.text_36 ?? 'Private'}</dt>
                 <dd>
-                  It needs no account. It sends one anonymous count a day, with no ID, only if you
-                  turn that on.
+                  {f.text_37 ?? 'It needs no account. It sends one anonymous count a day, with no ID, only if you turn that on.'}
                 </dd>
-                <dt>Compatible</dt>
+                <dt>{f.text_38 ?? 'Compatible'}</dt>
                 <dd>
-                  Chrome's extensions work, from the Chrome Web Store. uBlock Origin is built in.
+                  {f.text_39 ?? 'Chrome\'s extensions work, from the Chrome Web Store. uBlock Origin is built in.'}
                 </dd>
-                <dt>Moved in</dt>
+                <dt>{f.text_40 ?? 'Moved in'}</dt>
                 <dd>
-                  Bring your tabs, bookmarks and history in from the other browsers on your
-                  computer.
+                  {f.text_41 ?? 'Bring your tabs, bookmarks and history in from the other browsers on your computer.'}
                 </dd>
               </dl>
             </section>
@@ -443,25 +444,24 @@ function Home() {
                   <Download className="dot cta">
                     {(platform) => (
                       <span>
-                        Download <small>for {platform.name}</small>
+                        {f.text_1 ?? 'Download'} <small>{f.text_15 ?? 'for'} {platform.name}</small>
                       </span>
                     )}
                   </Download>
                 </div>
                 <div className="words">
-                  <h2 id="get-title">a good tool.</h2>
+                  <h2 id="get-title">{f.heading_8 ?? 'a good tool.'}</h2>
                   <p>
-                    ilo is <a href="/ilo">Esperanto for a tool</a>. This one is free, and yours to
-                    keep.
+                    {f.para_7 ?? 'ilo is'} <a href="/ilo">{f.link_label_9 ?? 'Esperanto for a tool'}</a>{f.para_8 ?? '. This one is free, and yours to keep.'}
                   </p>
-                  <nav className="more" aria-label="Elsewhere">
-                    <a href="/mac">Mac</a>
-                    <a href="/windows">Windows</a>
-                    <a href="/linux">Linux</a>
-                    <a href="/changelog">Changelog</a>
-                    <a href="/help">Help</a>
-                    <a href="/privacy">Privacy</a>
-                    <a href={GITHUB}>GitHub</a>
+                  <nav className="more" aria-label={f.nav_aria_label_2 ?? 'Elsewhere'}>
+                    <a href="/mac">{f.link_label_10 ?? 'Mac'}</a>
+                    <a href="/windows">{f.link_label_11 ?? 'Windows'}</a>
+                    <a href="/linux">{f.link_label_12 ?? 'Linux'}</a>
+                    <a href="/changelog">{f.link_label_13 ?? 'Changelog'}</a>
+                    <a href="/help">{f.link_label_4 ?? 'Help'}</a>
+                    <a href="/privacy">{f.link_label_5 ?? 'Privacy'}</a>
+                    <a href={GITHUB}>{f.link_label_1 ?? 'GitHub'}</a>
                   </nav>
                   <Download className="button big cta" />
                 </div>
@@ -469,10 +469,8 @@ function Home() {
               {/* The GPL's offer of source for the interface this page runs, and whose pages the
                   clips show. */}
               <p className="fine">
-                This site runs ilo's own interface, built from{" "}
-                <a href={import.meta.env.ILO_DEMO_SOURCE}>its source</a> under the GPL-3.0. The
-                clips show Wikivoyage and Wikipedia (CC BY-SA) and OpenStreetMap (ODbL). No cookies,
-                no tracking.
+                {f.para_9 ?? 'This site runs ilo\'s own interface, built from'}{" "}
+                <a href={import.meta.env.ILO_DEMO_SOURCE}>{f.link_label_14 ?? 'its source'}</a> {f.para_11 ?? 'under the GPL-3.0. The clips show Wikivoyage and Wikipedia (CC BY-SA) and OpenStreetMap (ODbL). No cookies, no tracking.'}
               </p>
             </section>
           </main>
