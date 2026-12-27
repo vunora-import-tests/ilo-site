@@ -4,10 +4,8 @@ import { TextPage } from "../components/text-page";
 import { Clip } from "../components/clip";
 import { SOURCE } from "../downloads";
 import { RELEASES } from "../changelog";
-import { fetchPage, useFields, useVunoraEditScope, loadPage } from "../lib/vunora";
 
 export const Route = createFileRoute("/changelog")({
-  loader: () => loadPage("changelog", { blocks: ["26e62b6a6cdb7701", "9f07c8e2a1cbe072"] }),
   head: () =>
     pageHead({
       path: "/changelog",
@@ -19,16 +17,14 @@ export const Route = createFileRoute("/changelog")({
 });
 
 function Changelog() {
-  const { data: cmsPage } = fetchPage("changelog", { loaded: Route.useLoaderData() });
-  const f = useFields(cmsPage);
-  useVunoraEditScope(cmsPage, "src/routes/changelog.tsx");
   return (
     <TextPage
-      title={f.textpage_title_1 ?? 'Changelog'}
+      title="Changelog"
       lead={
         <>
-          {f.text_1 ?? 'What changed in each version of ilo. Every change is in'}{" "}
-          <a href={`${SOURCE}/releases`}>{f.link_label_1 ?? 'the releases on GitHub'}</a>{f.text_2 ?? ', and a feed reader can follow this page by'} <a href={FEED}>{f.link_label_2 ?? 'its feed'}</a>.
+          What changed in each version of ilo. Every change is in{" "}
+          <a href={`${SOURCE}/releases`}>the releases on GitHub</a>, and a feed reader can follow
+          this page by <a href={FEED}>its feed</a>.
         </>
       }
     >
