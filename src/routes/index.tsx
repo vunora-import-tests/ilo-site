@@ -283,7 +283,7 @@ function Home() {
               <div className="grain" ref={dust} aria-hidden="true" />
               <h1>
                 {f.heading_1 ?? 'The browser'} <br />
-                {f.heading_2 ?? 'that keeps going.'}
+                {f.heading_2 ?? 'that keeps going from Git 239.'}
               </h1>
               <div className="say">
                 <p className="lede">
